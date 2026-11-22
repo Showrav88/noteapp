@@ -6,18 +6,18 @@ Notes API interview project.
 
 | Item | URL |
 | ---- | --- |
-| **Frontend (Next.js)** | https://noteapp-web.vercel.app |
-| **Backend API** | https://noteapp-a4z2.onrender.com |
-| **API docs (Swagger)** | https://noteapp-a4z2.onrender.com/docs |
-| **Health check** | https://noteapp-a4z2.onrender.com/health |
+| **Frontend (Next.js)** | https://noteapp-web-sigma.vercel.app |
+| **Backend API** | https://noteapp-k5dx.onrender.com |
+| **API docs (Swagger)** | https://noteapp-k5dx.onrender.com/docs |
+| **Health check** | https://noteapp-k5dx.onrender.com/health |
 | **Git repository (monorepo)** | https://github.com/Showrav88/noteapp |
 
 **Repository layout (one GitHub repo, two deploy roots):**
 
 | Part | Folder | Hosting |
 | ---- | ------ | ------- |
-| Backend | [`api/`](https://github.com/Showrav88/noteapp/tree/main/api) | Render — `noteapp-a4z2` |
-| Frontend | [`web/`](https://github.com/Showrav88/noteapp/tree/main/web) | Vercel — `noteapp-web` |
+| Backend | [`api/`](https://github.com/Showrav88/noteapp/tree/main/api) | Render — `noteapp-k5dx` |
+| Frontend | [`web/`](https://github.com/Showrav88/noteapp/tree/main/web) | Vercel — `noteapp-web-sigma` |
 
 - Backend: Express 5 + MongoDB (Mongoose) in `api/`
 - Frontend: Next.js App Router in `web/`
@@ -78,9 +78,9 @@ Schemas live in `api/src/models/`. Declared indexes only via `schema.index(...)`
 
 | Service | Platform | Live URL |
 | ------- | -------- | -------- |
-| Frontend | **Vercel** | https://noteapp-web.vercel.app |
-| API | **Render** | https://noteapp-a4z2.onrender.com |
-| Swagger | Render | https://noteapp-a4z2.onrender.com/docs |
+| Frontend | **Vercel** | https://noteapp-web-sigma.vercel.app |
+| API | **Render** | https://noteapp-k5dx.onrender.com |
+| Swagger | Render | https://noteapp-k5dx.onrender.com/docs |
 
 **API environment variables (Render):**
 
@@ -88,13 +88,13 @@ Schemas live in `api/src/models/`. Declared indexes only via `schema.index(...)`
 | -------- | -------------- |
 | `MONGODB_URI` | Atlas connection string |
 | `JWT_SECRET` | Long random secret |
-| `CORS_ORIGIN` | `https://noteapp-web.vercel.app` |
+| `CORS_ORIGIN` | `https://noteapp-web-sigma.vercel.app` |
 
 **Frontend environment variables (Vercel):**
 
 | Variable | Example / note |
 | -------- | -------------- |
-| `NEXT_PUBLIC_API_URL` | `https://noteapp-a4z2.onrender.com` |
+| `NEXT_PUBLIC_API_URL` | `https://noteapp-k5dx.onrender.com` |
 
 Vercel: **Root Directory** = `web` · Install `npm ci` · Build `npm run build` · Framework preset Next.js.
 
