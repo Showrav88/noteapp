@@ -21,8 +21,15 @@ jobs:
         with:
           driver: cloud
           endpoint: "showrav88/noteapp"
-      - name: Build and push
+      - name: Build and push API
         uses: docker/build-push-action@v6
         with:
-          tags: "${{ vars.DOCKER_USER }}/noteapp:latest"
+          context: ./api
+          tags: "${{ vars.DOCKER_USER }}/noteapp-api:latest"
+          outputs: ${{ github.event_name == 'pull_request' && 'type=cacheonly' || 'type=registry' }}
+      - name: Build and push Web
+        uses: docker/build-push-action@v6
+        with:
+          context: ./web
+          tags: "${{ vars.DOCKER_USER }}/noteapp-web:latest"
           outputs: ${{ github.event_name == 'pull_request' && 'type=cacheonly' || 'type=registry' }}
