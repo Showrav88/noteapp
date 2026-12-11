@@ -24,7 +24,7 @@ function noteDto(note, { includeOwnerProfile = false } = {}) {
     updatedAt: note.updatedAt,
   };
 }
-
+//// Tells Mongoose to replace the `owner` ObjectId with the user's `name` and `email`
 const populateOwner = { path: 'owner', select: 'name email' };
 
 export async function listMyNotes(ownerId, query) {
@@ -41,11 +41,22 @@ export async function listMyNotes(ownerId, query) {
 
 export async function listAllNotes(query) {
   const { page, limit, skip } = parsePagination(query);
-  const filter = {};
-  if (query.owner) {
-    filter.owner = toObjectId(query.owner, 'Invalid owner id');
+  const filter = {}; //an empty MongoDB filter object
+  if (query.owner) {  //Checks whether the caller passed an owner query parameter
+    // User asked for a owner id , add a condition to `filter`:
+    filter.owner = toObjectId(query.owner, 'Invalid owner id');  //Validates and converts query.owner into a MongoDB ObjectId
+                                                          
+                                                                //then attaches it to filter.owner so only that user's notes are matched. 
   }
-  const notes = await Note.find(filter)
+  // Now `filter` is passed to `find`:
+// - Without `?owner=...` -> Note.find({})
+// - With `?owner=123`    -> Note.find({ owner: ObjectId('123') })
+
+  
+  
+  const notes = await Note.find(filter)   //Note.find(filter) search rule ({} = no restriction,so match all notes). 
+                                           //Note.find(filter) sends that rule to MongoDB, 
+                                          //gets the matching notes back, and const notes = ... saves those returned notes into notes.
     .sort({ _id: -1 })
     .skip(skip)
     .limit(limit + 1)
@@ -72,17 +83,29 @@ export async function createNote(ownerId, body) {
 }
 
 export async function getNote(noteId, user) {
+  // Validate that `noteId` is a valid MongoDB ObjectId before querying.
   toObjectId(noteId);
+
+  // Declared with `let` because `note` is assigned inside either the `if` or `else` branch.
   let note;
+
+  // Strict equality (===) checks both value and data type (`'admin'`).
   const isAdmin = user.role === 'admin';
+
   if (isAdmin) {
+    // Admins can fetch a single note by _id regardless of owner, with owner profile populated.
     note = await Note.findById(noteId).populate(populateOwner);
   } else {
+    // Regular users can only fetch a single note matching BOTH`_id and their own owner ID.
     note = await Note.findOne({ _id: noteId, owner: user._id });
   }
+
+  // Throws 404 both when a note doesn't exist and when a regular user tries to read someone else's note.
   if (!note) {
     throw new HttpError(404, 'Note not found');
   }
+
+  // Include owner profile details for admins; keep default (false) for regular users.
   return noteDto(note, { includeOwnerProfile: isAdmin });
 }
 
