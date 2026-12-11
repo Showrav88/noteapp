@@ -133,24 +133,25 @@ export async function deleteUser(userId, actor) {
 export async function usersByInterest(query) {
   const { page, limit, skip } = parsePagination(query);
   const groups = await User.aggregate([
-    { $match: { interests: { $type: 'string' } } },
-    { $unwind: '$interests' },
+    { $match: { interests: { $type: 'string' } } }, //so array elements are strings and non-string/broken entries are ignored
+    { $unwind: '$interests' },//Splits an array field into one document per item 1 USER 2 INTERSET SPILT THAT USER 2 TIES WITH 2 INTERSET
     {
       $group: {
-        _id: '$interests',
-        count: { $sum: 1 },
-        users: { $push: { _id: '$_id', name: '$name' } },
+        _id: '$interests', //creates one group per unique interest name.
+        count: { $sum: 1 }, //} adds 1 for each user in that group.
+        users: { $push: { _id: '$_id', name: '$name' } }, //collects ID, NAMES objects into a users array for that interest.
       },
     },
-    { $sort: { count: -1, _id: 1 } },
-    { $skip: skip },
-    { $limit: limit + 1 },
+    { $sort: { count: -1, _id: 1 } },//Orders the most popular interests first BY -1 COUNT RESULT ,
+                                     //breaking ties alphabetically by interest name   
+    { $skip: skip }, // FROM query SO THAT WE DONT LOAD ALL USER IN SINGLE PAGE 
+    { $limit: limit + 1 }, // FROM query SO THAT WE CAN CHECK DOES THERE MORE INTERSET MATCEHS GROUPS
   ]);
 
-  const { items, hasNextPage } = slicePage(groups, limit);
+  const { items, hasNextPage } = slicePage(groups, limit); //trims the extra + 1 group and sets hasNextPage
   return {
-    items: items.map((g) => ({
-      interest: g._id,
+    items: items.map((g) => ({   
+      interest: g._id,   // Renames _id to interest so the returned JSON has interest, count, users instead of raw _id
       count: g.count,
       users: g.users,
     })),
@@ -165,19 +166,20 @@ export async function getUserPosts(userId, query) {
   const objectId = toObjectId(userId, 'Invalid user id');
 
   const [result] = await User.aggregate([
-    { $match: { _id: objectId } },
-    { $project: { name: 1 } },
+    { $match: { _id: objectId } }, //Finds the single user matching posts 
+    { $project: { name: 1 } }, //Keeps only _id and name on the user document, else drop 
     {
-      $lookup: {
-        from: 'posts',
-        localField: '_id',
-        foreignField: 'author',
+      $lookup: {     //Runs a join against the 'posts' collection
+        from: 'posts', //targets the posts collection
+        localField: '_id',  //matches the user's _id
+        foreignField: 'author', //author on documents in posts
         pipeline: [
-          { $sort: { _id: -1 } },
-          { $skip: skip },
+                                //runs a sub-pipeline inside $lookup so MongoDB sorts newest posts first
+          { $sort: { _id: -1 } }, //
+          { $skip: skip }, //skips earlier pages, and fetches limit + 1 posts for just this author.
           { $limit: limit + 1 },
         ],
-        as: 'posts',
+        as: 'posts', //stores the resulting post array on result.posts
       },
     },
   ]);
@@ -186,8 +188,8 @@ export async function getUserPosts(userId, query) {
     throw new HttpError(404, 'User not found');
   }
 
-  const { posts, ...user } = result;
-  const { items, hasNextPage } = slicePage(posts, limit);
+  const { posts, ...user } = result; //separates the posts array from the remaining user fields (_id, name)
+  const { items, hasNextPage } = slicePage(posts, limit); //checks whether another page of posts exists (hasNextPage) and slices posts down to limit items
 
   return {
     _id: user._id,
